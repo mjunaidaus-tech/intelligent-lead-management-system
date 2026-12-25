@@ -2,7 +2,7 @@
 
 CA-01 — Intelligent Lead Management System | V2.0 website integration
 
-These are sanitized **configuration templates**, not a turnkey hosted system. They retain the original workflow logic, node versions, field mappings, response codes and connections, but do not contain the author's credential references, spreadsheet IDs, table IDs, email address, pinned data or instance metadata. Both templates are exported inactive. The original local workflows were tested; these sanitized copies have passed static checks only and must be imported, configured and tested in your own environment.
+These are sanitized **configuration templates**, not a turnkey hosted system. They retain the original workflow logic, node versions, field mappings, response codes and connections, but do not contain the author's credential references, spreadsheet IDs, table IDs, email address, pinned data or instance metadata. Both templates are exported inactive. The original local workflows were tested. On 25 December 2026, both sanitized copies were imported into new verification workflows, reconfigured using existing test credentials and resources, and functionally tested within the same n8n instance. See [evaluation results](evaluation.md) for the five verification scenarios. Each new operator must still configure and test the templates in their own environment; independent fresh-instance deployment has not been verified.
 
 ## 1. Prepare the CRM spreadsheet
 

@@ -1,53 +1,69 @@
 # CA-01 website integration demo
 
-Northline Digital is a fictional website for demonstrating CA-01 Intelligent Lead Management V2.0. The original V2.0 is unchanged. The demo uses a separate n8n webhook workflow and CRM workbook.
+Northline Digital is a fictional website for demonstrating the Intelligent Lead Management System. The browser posts JSON to a local FastAPI endpoint; the backend forwards seven enquiry fields to the authenticated n8n webhook. The shared secret stays on the server.
 
-## Architecture
+## Prerequisites
 
-Browser → local FastAPI endpoint `POST /api/enquiries` → authenticated n8n webhook → lead validation, duplicate detection, CRM and AI qualification → HTTP response.
+- Python 3.12+ and uv.
+- Configured isolated n8n Website Integration Demo and SYS-01 Error Handler workflows; see [workflow configuration](../docs/workflow-configuration.md).
+- Google Sheets, Gmail, OpenAI and header-auth credentials configured in n8n.
+- A controlled test mailbox and fictional submissions.
 
-The browser sends JSON to the local backend. Only the backend knows the n8n URL and header-auth secret. It forwards the seven intake fields to n8n. Customer-facing responses expose only the agreed outcome and current lead reference.
+## Start the local server
 
-## Run locally (macOS, Python 3.11+, uv)
-
-1. Publish the **Website Integration Demo** workflow in your isolated n8n instance. Copy its **Production URL**, not the test URL. Confirm that it uses Header Auth under `X-CA01-Webhook-Key`.
-2. In the extracted project folder:
-
-```bash
-uv venv
-uv pip install -r requirements.txt
-export CA01_WEBHOOK_URL='http://localhost:5678/webhook/ca01-website-demo'
-# If the key is already in your current shell, just export it.
-# Otherwise enter the private key at this hidden-input prompt (zsh):
-read -s "CA01_WEBHOOK_KEY?Enter webhook key: "
-echo
-export CA01_WEBHOOK_KEY
-.venv/bin/python -m uvicorn app:app --host 127.0.0.1 --port 8001
-```
-
-Change the URL if n8n displays a different Production URL. Open http://127.0.0.1:8001/ and use fictional lead names with a test email address that belongs to you. The browser intentionally retains the form data so you can submit the identical request again to demonstrate duplicate handling.
-
-Stop the local server with Ctrl-C and clear your shell variable with `unset CA01_WEBHOOK_KEY` when no longer needed. Do not put the secret in JavaScript, commit it to Git, or share raw webhook header screenshots.
-
-## Response contract
-
-| HTTP | JSON status | Meaning |
-|---|---|---|
-| 201 | accepted | Lead recorded; reference provided |
-| 409 | duplicate | Matching enquiry exists; no repeated qualification |
-| 422 | rejected | Invalid input |
-| 502/503/504 | unavailable | Connector or upstream confirmation failure |
-
-A 201 response confirms intake, not guaranteed AI or email completion. If the connection times out, a lead may have been recorded; inspect n8n execution before retrying.
-
-## Mock connector tests
+From the repository root:
 
 ```bash
-.venv/bin/python -m unittest discover -s tests -v
+cd website
+uv sync --locked
+cp .env.example .env
 ```
 
-These tests use a simulated upstream; real workflow integration must be tested separately.
+Edit `.env` locally. The example file contains configuration names and a placeholder only.
 
-## Demonstration limitations
+| Environment variable | Purpose |
+| --- | --- |
+| `CA01_WEBHOOK_URL` | The configured n8n production webhook URL, such as `http://localhost:5678/webhook/ca01-website-demo` |
+| `CA01_WEBHOOK_KEY` | Your newly generated private Header Auth secret, for header `X-CA01-Webhook-Key` |
 
-This is a local, single-user demo, not production deployment. Production requires HTTPS, server-side secret management and rotation, a reverse proxy with request limits, abuse prevention, client-specific data processing and privacy controls, operational monitoring, load and concurrency testing, and a reviewed persistence/replay strategy. Browser-side constraints support usability; the n8n workflow remains responsible for its business validation and allowed values.
+Ensure the URL matches the published test/demo workflow. Use an ASCII secret without invisible whitespace or control characters. Do not put the key in JavaScript, Git, logs, screenshots or shell history.
+
+```bash
+uv run --locked --env-file .env uvicorn app:app --host 127.0.0.1 --port 8001
+```
+
+Open http://127.0.0.1:8001/ and submit a fictional enquiry with an email you control. The browser retains form data to make exact duplicate testing easier. Stop Uvicorn with Ctrl-C.
+
+The explicit `--env-file` option passes dotenv configuration to the application process. See [uv CLI reference](https://docs.astral.sh/uv/reference/cli/) and [locking and syncing](https://docs.astral.sh/uv/concepts/projects/sync/).
+
+## Interface
+
+Browser endpoint: `POST /api/enquiries`
+
+JSON fields: `full_name`, `email`, `phone`, `company_name`, `service_required`, `budget` and `message`. Name, email, service and message are validated by the workflow; phone, company and budget are optional. The connector also enforces text types and field lengths.
+
+| HTTP status | JSON status | Meaning |
+| --- | --- | --- |
+| 201 | accepted | Lead registered; includes `lead_id` |
+| 409 | duplicate | Matching enquiry already exists |
+| 422 | rejected | Invalid enquiry or request; a workflow rejection can include `rejection_reason` |
+| 502 | unavailable | Upstream unreachable, invalid confirmation or other unexpected response |
+| 503 | unavailable | Local connector configuration missing or invalid |
+| 504 | unavailable | Upstream confirmation timed out |
+
+A 201 response confirms intake, not completion of qualification or email delivery. If the response times out, the lead may already have been stored; inspect the workflow and CRM before retrying. Raw provider errors are not returned by the connector.
+
+## Automated tests
+
+From `website/`:
+
+```bash
+uv run --locked python -m unittest discover -s tests -v
+```
+
+The suite uses mocked upstream responses and does not need a real webhook secret, running n8n instance, Google account or OpenAI key. Ten tests passed on 25 Dec 2026. A Starlette TestClient deprecation warning was observed, without test failure. Live integration must be checked separately.
+
+## Scope and security
+
+The local server is bound to loopback. The demo has not been hardened for a public deployment. Use controlled test accounts and isolated resources. Do not publish the original private n8n exports or execution records. Configure production HTTPS, authentication, rate limits, abuse prevention, persistence and privacy controls before external use.
+
