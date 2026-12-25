@@ -1,0 +1,268 @@
+{
+  "name": "SYS-01 | Centralized Error Handler (Template)",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        -400,
+        -80
+      ],
+      "id": "fb96462f-2a9e-45ff-b184-511533f3b4e2",
+      "name": "01 - Capture Workflow Error"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "39f75d4e-130e-4d53-8466-63109c7d4056",
+              "name": "error_id",
+              "value": "={{ \"ERR-\" + $execution.id + \"-\" + $itemIndex }}",
+              "type": "string"
+            },
+            {
+              "id": "726b19bb-669e-4ef1-bb9f-2b80b70ff9a3",
+              "name": "occurred_at",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            },
+            {
+              "id": "99ac8489-7a2f-43ba-b94a-2fe1a4394e5f",
+              "name": "workflow_name",
+              "value": "={{ $json.workflow?.name ?? \"Unknown\" }}",
+              "type": "string"
+            },
+            {
+              "id": "f3636236-108f-41cd-82b7-20243a4e88af",
+              "name": "workflow_id",
+              "value": "={{ String($json.workflow?.id ?? \"\") }}",
+              "type": "string"
+            },
+            {
+              "id": "cdbb9e2f-68d8-448e-bc06-8eb99955ef64",
+              "name": "execution_id",
+              "value": "={{ String($json.execution?.id ?? \"\") }}",
+              "type": "string"
+            },
+            {
+              "id": "6f10435b-187d-40e3-8fe5-5c70eda892d3",
+              "name": "failed_node",
+              "value": "={{ $json.execution?.lastNodeExecuted ?? $json.trigger?.error?.node?.name ?? \"Unknown\" }}",
+              "type": "string"
+            },
+            {
+              "id": "2b3a0468-adfd-4d3b-af4e-dca63bdba63f",
+              "name": "error_message",
+              "value": "={{ $json.execution?.error?.message ?? $json.trigger?.error?.message ?? \"Unknown error\" }}",
+              "type": "string"
+            },
+            {
+              "id": "34813de6-81c0-42ca-b236-f2650eae3d66",
+              "name": "execution_url",
+              "value": "={{ $json.execution?.url ?? \"\" }}",
+              "type": "string"
+            },
+            {
+              "id": "73149f4e-10d2-4841-bc22-da163b0d11dd",
+              "name": "retry_of",
+              "value": "={{ String($json.execution?.retryOf ?? \"\") }}",
+              "type": "string"
+            },
+            {
+              "id": "a577553e-7741-40aa-9d12-801c238dfed5",
+              "name": "execution_mode",
+              "value": "={{ $json.execution?.mode ?? $json.trigger?.mode ?? \"Unknown\" }}",
+              "type": "string"
+            },
+            {
+              "id": "df35a4f9-508a-4043-a790-d93edfaeccd9",
+              "name": "status",
+              "value": "Unresolved",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -176,
+        -80
+      ],
+      "id": "5332db6b-5da5-485c-84a8-2eb1b2787b00",
+      "name": "02 - Normalize Error Data"
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "YOUR_WORKFLOW_ERROR_TABLE_ID"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "error_id",
+              "displayName": "error_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "occurred_at",
+              "displayName": "occurred_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "workflow_name",
+              "displayName": "workflow_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "workflow_id",
+              "displayName": "workflow_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "execution_id",
+              "displayName": "execution_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "failed_node",
+              "displayName": "failed_node",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "error_message",
+              "displayName": "error_message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "execution_url",
+              "displayName": "execution_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "retry_of",
+              "displayName": "retry_of",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "execution_mode",
+              "displayName": "execution_mode",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        48,
+        -80
+      ],
+      "id": "8dfe1243-cfd1-4194-9caa-e76c2ca8bb6c",
+      "name": "03 - Record Workflow Error"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "01 - Capture Workflow Error": {
+      "main": [
+        [
+          {
+            "node": "02 - Normalize Error Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "02 - Normalize Error Data": {
+      "main": [
+        [
+          {
+            "node": "03 - Record Workflow Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "nodeGroups": [],
+  "tags": []
+}
